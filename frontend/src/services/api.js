@@ -1,4 +1,5 @@
-const API_BASE = 'http://localhost:5000/api';
+const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
+const API_BASE = `http://${hostname}:5000/api`;
 
 export function getAuthToken() {
   return localStorage.getItem('grootx_token');
@@ -20,7 +21,6 @@ export async function apiFetch(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // If not FormData, set Content-Type to application/json
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
@@ -33,7 +33,6 @@ export async function apiFetch(endpoint, options = {}) {
   const response = await fetch(`${API_BASE}${endpoint}`, config);
 
   if (response.status === 401) {
-    // Unauthorized / token expired
     localStorage.removeItem('grootx_token');
     localStorage.removeItem('grootx_user');
   }

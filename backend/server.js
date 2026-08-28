@@ -12,8 +12,13 @@ const reportsRoutes = require('./routes/reports');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Enable CORS
-app.use(cors());
+// Enable CORS for all origins and headers
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -35,8 +40,8 @@ app.get('/api/health', (req, res) => {
 // Initialize database schema and start server
 initDb()
   .then(() => {
-    app.listen(PORT, () => {
-      console.log('Groot X Academy Portal Backend running on http://localhost:' + PORT);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log('Groot X Academy Portal Backend running on http://0.0.0.0:' + PORT);
     });
   })
   .catch((err) => {
