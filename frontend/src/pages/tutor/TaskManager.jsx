@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../../services/api';
+import { apiFetch, getFileUrl } from '../../services/api';
 import Modal from '../../components/Modal';
 import DropZone from '../../components/DropZone';
 import { FileText, Plus, Calendar, Paperclip, Users, ExternalLink } from 'lucide-react';
@@ -103,7 +103,7 @@ export default function TaskManager() {
                 </div>
                 {task.attachment_url && (
                   <a
-                    href={`http://localhost:5000${task.attachment_url}`}
+                    href={getFileUrl(task.attachment_url)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-1 text-orange-600 font-bold hover:underline"

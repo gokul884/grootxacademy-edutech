@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../../services/api';
+import { apiFetch, getFileUrl } from '../../services/api';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import { FileCheck, ExternalLink, Award, MessageSquare } from 'lucide-react';
@@ -66,7 +66,6 @@ export default function SubmissionReview() {
       });
 
       setIsModalOpen(false);
-      // Reload submissions
       const res = await apiFetch(`/tutor/tasks/${selectedTaskId}/submissions`);
       setSubmissions(res.submissions);
     } catch (err) {
@@ -119,7 +118,7 @@ export default function SubmissionReview() {
                     </td>
                     <td className="py-3.5 px-4">
                       <a
-                        href={`http://localhost:5000${sub.file_url}`}
+                        href={getFileUrl(sub.file_url)}
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs font-bold text-orange-600 hover:underline inline-flex items-center gap-1"

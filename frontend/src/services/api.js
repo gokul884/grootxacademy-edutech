@@ -1,5 +1,20 @@
-const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-const API_BASE = `http://${hostname}:5000/api`;
+const envApiUrl = import.meta.env.VITE_API_URL;
+
+export const API_BASE = envApiUrl
+  ? (envApiUrl.endsWith('/api') ? envApiUrl.replace(/\/$/, '') : `${envApiUrl.replace(/\/$/, '')}/api`)
+  : (typeof window !== 'undefined' && window.location.hostname
+      ? `http://${window.location.hostname}:5000/api`
+      : 'http://localhost:5000/api');
+
+export const SERVER_BASE = API_BASE.endsWith('/api')
+  ? API_BASE.slice(0, -4)
+  : API_BASE;
+
+export function getFileUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  return `${SERVER_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+}
 
 export function getAuthToken() {
   return localStorage.getItem('grootx_token');

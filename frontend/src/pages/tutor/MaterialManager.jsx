@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../../services/api';
+import { apiFetch, getFileUrl } from '../../services/api';
 import Modal from '../../components/Modal';
 import DropZone from '../../components/DropZone';
 import SegmentedToggle from '../../components/SegmentedToggle';
@@ -121,7 +121,7 @@ export default function MaterialManager() {
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
               <span className="text-slate-400 font-mono">{m.session_date}</span>
               <a
-                href={m.file_url.startsWith('http') ? m.file_url : `http://localhost:5000${m.file_url}`}
+                href={getFileUrl(m.file_url)}
                 target="_blank"
                 rel="noreferrer"
                 className="font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../../services/api';
+import { apiFetch, getFileUrl } from '../../services/api';
 import SegmentedToggle from '../../components/SegmentedToggle';
 import StatusBadge from '../../components/StatusBadge';
 import { GraduationCap, FileText, Video, ExternalLink } from 'lucide-react';
@@ -65,7 +65,7 @@ export default function MyClasses() {
                           <span className="text-sm font-semibold text-slate-800 truncate">{m.title}</span>
                         </div>
                         <a
-                          href={m.file_url.startsWith('http') ? m.file_url : `http://localhost:5000${m.file_url}`}
+                          href={getFileUrl(m.file_url)}
                           target="_blank"
                           rel="noreferrer"
                           className="px-3 py-1.5 bg-white border border-orange-200 text-orange-600 hover:bg-orange-50 font-bold text-xs rounded-lg transition-colors shrink-0 flex items-center gap-1"
