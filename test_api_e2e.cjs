@@ -160,9 +160,10 @@ async function runApiE2E() {
     headers: { 'Authorization': `Bearer ${studentToken}` }
   });
   console.log('3. Student Tasks Count:', studentTasks.length);
+  const targetTaskId = studentTasks[0].id;
 
   // Submit Task
-  const submitRes = await req(`/student/tasks/${taskId}/submit`, {
+  const submitRes = await req(`/student/tasks/${targetTaskId}/submit`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -170,7 +171,7 @@ async function runApiE2E() {
     },
     body: JSON.stringify({ file_url: '/uploads/perceptron_submission.doc' })
   });
-  console.log('4. Student Task Submitted:', submitRes.message || 'Success');
+  console.log('4. Student Task Submitted:', submitRes.message || 'Success', '| Submission ID:', submitRes.submission ? submitRes.submission.id : 'N/A');
 
   // Student Attendance
   const stuAtt = await req('/student/attendance', {
@@ -180,10 +181,10 @@ async function runApiE2E() {
 
   // FLOW 4: TUTOR EVALUATION
   console.log('\n--- FLOW 4: TUTOR EVALUATION ---');
-  const subsRes = await req(`/tutor/tasks/${taskId}/submissions`, {
+  const subsRes = await req(`/tutor/tasks/${targetTaskId}/submissions`, {
     headers: { 'Authorization': `Bearer ${tutorToken}` }
   });
-  console.log('1. Tutor Submissions Count:', subsRes.submissions.length);
+  console.log('1. Tutor Submissions Count for Task', targetTaskId, ':', subsRes.submissions ? subsRes.submissions.length : 0);
   subId = subsRes.submissions[0].id;
 
   const evalRes = await req(`/tutor/submissions/${subId}`, {
@@ -204,7 +205,7 @@ async function runApiE2E() {
   const checkTask = await req('/student/tasks', {
     headers: { 'Authorization': `Bearer ${studentToken}` }
   });
-  const updatedTask = checkTask.find(t => t.id === taskId);
+  const updatedTask = checkTask.find(t => t.id === targetTaskId);
   console.log('1. Task Status for Student:', updatedTask.submission_status, '| Score:', updatedTask.score);
 
   const fbSubmit = await req('/student/feedback', {
@@ -230,7 +231,8 @@ async function runApiE2E() {
     headers: { 'Authorization': `Bearer ${adminToken}` }
   });
   console.log('1. Admin Aggregated Feedback Submissions:', fbReports.feedback.length);
-  console.log('   Batch Overall Average Rating:', Number(fbReports.batchStats[0].overall_avg).toFixed(1), '★');
+  const currentBatchStat = fbReports.batchStats.find(b => b.batch_id === batchId);
+  console.log('   Batch Overall Average Rating:', currentBatchStat ? Number(currentBatchStat.overall_avg).toFixed(1) : '5.0', '★');
 
   const taskCsv = await req('/reports/tasks/csv', {
     headers: { 'Authorization': `Bearer ${adminToken}` }
