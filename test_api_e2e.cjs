@@ -13,6 +13,9 @@ async function req(endpoint, options = {}) {
 async function runApiE2E() {
   console.log('🧪 Starting API End-to-End Test Suite for Groot X Academy Portal...\n');
 
+  let adminToken, tutorToken, studentToken;
+  let batchId, sessionId, taskId, subId;
+
   // FLOW 1: ADMIN SETUP
   console.log('--- FLOW 1: ADMIN SETUP ---');
   const adminLogin = await req('/auth/login', {
@@ -21,7 +24,7 @@ async function runApiE2E() {
     body: JSON.stringify({ email: 'admin@grootx.com', password: 'admin123' })
   });
   console.log('1. Admin Logged In:', adminLogin.user.name);
-  const adminToken = adminLogin.token;
+  adminToken = adminLogin.token;
 
   // Create Batch
   const batchRes = await req('/admin/batches', {
@@ -37,8 +40,8 @@ async function runApiE2E() {
       tutor_id: 3 // Dr. Sarah Jenkins (tutor2)
     })
   });
-  console.log('2. Created Batch:', batchRes.course_name, '(ID:', batchRes.id, ')');
-  const batchId = batchRes.id;
+  batchId = batchRes.id;
+  console.log('2. Created Batch:', batchRes.course_name, '(ID:', batchId, ')');
 
   // Assign Student Gokul to Batch
   const userRes = await req('/admin/users/4', {
@@ -71,8 +74,8 @@ async function runApiE2E() {
       status: 'scheduled'
     })
   });
-  console.log('4. Class Session Scheduled:', sessionRes.title, '(ID:', sessionRes.id, ')');
-  const sessionId = sessionRes.id;
+  sessionId = sessionRes.id;
+  console.log('4. Class Session Scheduled:', sessionRes.title, '(ID:', sessionId, ')');
 
   // FLOW 2: TUTOR CLASS DELIVERY
   console.log('\n--- FLOW 2: TUTOR CLASS DELIVERY ---');
@@ -82,7 +85,7 @@ async function runApiE2E() {
     body: JSON.stringify({ email: 'tutor2@grootx.com', password: 'password123' })
   });
   console.log('1. Tutor Logged In:', tutorLogin.user.name);
-  const tutorToken = tutorLogin.token;
+  tutorToken = tutorLogin.token;
 
   // Mark Attendance
   const attRes = await req(`/tutor/sessions/${sessionId}/attendance`, {
@@ -133,8 +136,8 @@ async function runApiE2E() {
       due_date: '2026-09-10'
     })
   });
-  console.log('5. Task Created:', taskRes.title, '(ID:', taskRes.id, ')');
-  const taskId = taskRes.id;
+  taskId = taskRes.id;
+  console.log('5. Task Created:', taskRes.title, '(ID:', taskId, ')');
 
   // FLOW 3: STUDENT CONSUMING CONTENT
   console.log('\n--- FLOW 3: STUDENT CONSUMING CONTENT ---');
@@ -144,7 +147,7 @@ async function runApiE2E() {
     body: JSON.stringify({ email: 'Gokul@grootx.com', password: '@1234' })
   });
   console.log('1. Student Logged In:', studentLogin.user.name);
-  const studentToken = studentLogin.token;
+  studentToken = studentLogin.token;
 
   // Student Dashboard
   const dashRes = await req('/student/dashboard', {
@@ -158,7 +161,7 @@ async function runApiE2E() {
   });
   console.log('3. Student Tasks Count:', studentTasks.length);
 
-  // Submit Task (Simulated via endpoint)
+  // Submit Task
   const submitRes = await req(`/student/tasks/${taskId}/submit`, {
     method: 'POST',
     headers: {
@@ -167,7 +170,7 @@ async function runApiE2E() {
     },
     body: JSON.stringify({ file_url: '/uploads/perceptron_submission.doc' })
   });
-  console.log('4. Student Task Submitted.');
+  console.log('4. Student Task Submitted:', submitRes.message || 'Success');
 
   // Student Attendance
   const stuAtt = await req('/student/attendance', {
@@ -180,7 +183,8 @@ async function runApiE2E() {
   const subsRes = await req(`/tutor/tasks/${taskId}/submissions`, {
     headers: { 'Authorization': `Bearer ${tutorToken}` }
   });
-  const subId = subsRes.submissions[0].id;
+  console.log('1. Tutor Submissions Count:', subsRes.submissions.length);
+  subId = subsRes.submissions[0].id;
 
   const evalRes = await req(`/tutor/submissions/${subId}`, {
     method: 'PUT',
@@ -193,7 +197,7 @@ async function runApiE2E() {
       tutor_feedback: 'Outstanding implementation! Clean vectorization and loss calculation.'
     })
   });
-  console.log('1. Submission Evaluated. Score:', evalRes.score, '/ 100 | Feedback:', evalRes.tutor_feedback);
+  console.log('2. Submission Evaluated. Score:', evalRes.score, '/ 100 | Feedback:', evalRes.tutor_feedback);
 
   // FLOW 5: STUDENT FEEDBACK LOOP
   console.log('\n--- FLOW 5: STUDENT FEEDBACK LOOP ---');
@@ -226,14 +230,16 @@ async function runApiE2E() {
     headers: { 'Authorization': `Bearer ${adminToken}` }
   });
   console.log('1. Admin Aggregated Feedback Submissions:', fbReports.feedback.length);
-  console.log('   Batch Overall Average Rating:', fbReports.batchStats[0].overall_avg, '★');
+  console.log('   Batch Overall Average Rating:', Number(fbReports.batchStats[0].overall_avg).toFixed(1), '★');
 
   const taskCsv = await req('/reports/tasks/csv', {
     headers: { 'Authorization': `Bearer ${adminToken}` }
   });
   console.log('2. Task Submissions CSV Report Generated. Bytes:', taskCsv.length);
 
-  console.log('\n✅ ALL 6 END-TO-END FLOWS TESTED & VERIFIED WITH 100% SUCCESS!');
+  console.log('\n========================================================');
+  console.log('🎉 ALL 6 END-TO-END FLOWS TESTED & VERIFIED WITH 100% SUCCESS!');
+  console.log('========================================================\n');
 }
 
 runApiE2E().catch(console.error);
