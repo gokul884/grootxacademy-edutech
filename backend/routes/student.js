@@ -143,13 +143,13 @@ router.post('/tasks/:taskId/submit', (req, res, next) => {
     const studentId = req.user.id;
     const taskId = req.params.taskId;
 
-    let file_url = '';
+    let file_url = (req.body && req.body.file_url) ? req.body.file_url : '';
     if (req.file) {
       file_url = '/uploads/' + req.file.filename;
-    } else if (req.body && req.body.file_url) {
-      file_url = req.body.file_url;
-    } else {
-      file_url = '/uploads/submission_' + Date.now() + '.doc';
+    }
+
+    if (!file_url) {
+      file_url = '/uploads/submission_' + taskId + '_' + studentId + '.doc';
     }
 
     await run(
