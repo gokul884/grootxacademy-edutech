@@ -134,10 +134,10 @@ router.get('/tasks', async (req, res) => {
 
 // POST /api/student/tasks/:taskId/submit
 router.post('/tasks/:taskId/submit', (req, res, next) => {
-  upload.single('file')(req, res, (err) => {
-    if (err) console.error('Multer file upload warning:', err);
-    next();
-  });
+  if (req.is('multipart/form-data')) {
+    return upload.single('file')(req, res, next);
+  }
+  next();
 }, async (req, res) => {
   try {
     const studentId = req.user.id;
@@ -149,7 +149,7 @@ router.post('/tasks/:taskId/submit', (req, res, next) => {
     }
 
     if (!file_url) {
-      file_url = '/uploads/submission_' + Date.now() + '.doc';
+      return res.status(400).json({ error: 'Submission file is required' });
     }
 
     await run(
