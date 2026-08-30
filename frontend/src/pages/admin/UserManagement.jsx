@@ -18,9 +18,8 @@ export default function UserManagement() {
 
   const loadData = async () => {
     try {
-      const url = roleFilter ? `/admin/users?role=${roleFilter}` : '/admin/users';
       const [uData, bData] = await Promise.all([
-        apiFetch(url),
+        apiFetch(`/admin/users${roleFilter ? `?role=${roleFilter}` : ''}`),
         apiFetch('/admin/batches')
       ]);
       setUsers(uData);
@@ -34,14 +33,14 @@ export default function UserManagement() {
     loadData();
   }, [roleFilter]);
 
-  const handleOpenModal = (user = null) => {
-    if (user) {
-      setEditingUser(user);
-      setName(user.name);
-      setEmail(user.email);
+  const handleOpenModal = (userToEdit = null) => {
+    if (userToEdit) {
+      setEditingUser(userToEdit);
+      setName(userToEdit.name);
+      setEmail(userToEdit.email);
       setPassword('');
-      setRole(user.role);
-      setBatchId(user.batch_id || '');
+      setRole(userToEdit.role);
+      setBatchId(userToEdit.batch_id || '');
     } else {
       setEditingUser(null);
       setName('');
@@ -56,13 +55,8 @@ export default function UserManagement() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      const payload = {
-        name,
-        email,
-        password,
-        role,
-        batch_id: role === 'student' && batchId ? parseInt(batchId) : null
-      };
+      const payload = { name, email, role, batch_id: batchId || null };
+      if (password) payload.password = password;
 
       if (editingUser) {
         await apiFetch(`/admin/users/${editingUser.id}`, {
@@ -75,6 +69,7 @@ export default function UserManagement() {
           body: JSON.stringify(payload)
         });
       }
+
       setIsModalOpen(false);
       loadData();
     } catch (err) {
@@ -94,35 +89,35 @@ export default function UserManagement() {
   };
 
   const roleIcons = {
-    admin: <Shield className="w-4 h-4 text-purple-600" />,
-    tutor: <BookOpen className="w-4 h-4 text-emerald-600" />,
-    student: <GraduationCap className="w-4 h-4 text-orange-600" />
+    admin: <Shield className="w-3.5 h-3.5 text-purple-600" />,
+    tutor: <BookOpen className="w-3.5 h-3.5 text-emerald-600" />,
+    student: <GraduationCap className="w-3.5 h-3.5 text-orange-600" />
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 font-heading">User Management</h2>
-          <p className="text-sm text-slate-500">Manage students, tutors, administrators, and batch assignments</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-heading">User Management</h2>
+          <p className="text-xs sm:text-sm text-slate-500">Manage students, tutors, administrators, and batch assignments</p>
         </div>
         <button
           onClick={() => handleOpenModal()}
-          className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px] w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" /> Add New User
         </button>
       </div>
 
-      <div className="flex gap-2 p-1 bg-white border border-slate-200 rounded-xl max-w-md">
+      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-xl">
         {['', 'student', 'tutor', 'admin'].map((r) => (
           <button
             key={r}
             onClick={() => setRoleFilter(r)}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
               roleFilter === r
                 ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             {r === '' ? 'All Roles' : r}
@@ -131,7 +126,8 @@ export default function UserManagement() {
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 text-slate-700 uppercase font-bold text-xs border-b border-slate-200">
               <tr>
@@ -168,13 +164,13 @@ export default function UserManagement() {
                     <div className="inline-flex items-center gap-1">
                       <button
                         onClick={() => handleOpenModal(u)}
-                        className="p-1.5 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors min-w-[40px] min-h-[40px]"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(u.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors min-w-[40px] min-h-[40px]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -184,6 +180,45 @@ export default function UserManagement() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile User Cards */}
+        <div className="md:hidden divide-y divide-slate-100 p-3 space-y-3">
+          {users.map((u) => (
+            <div key={u.id} className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2.5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm">{u.name}</h4>
+                  <p className="text-xs text-slate-500 font-mono truncate">{u.email}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold capitalize bg-white border border-slate-200">
+                  {roleIcons[u.role]}
+                  {u.role}
+                </span>
+              </div>
+
+              {u.role === 'student' && (
+                <p className="text-xs text-slate-600">
+                  <strong>Batch:</strong> {u.batch_name || <span className="text-rose-500 italic">Unassigned</span>}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60">
+                <button
+                  onClick={() => handleOpenModal(u)}
+                  className="px-3 py-2 bg-white border border-slate-200 text-orange-600 rounded-xl text-xs font-semibold flex items-center gap-1 min-h-[44px]"
+                >
+                  <Edit2 className="w-4 h-4" /> Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(u.id)}
+                  className="px-3 py-2 bg-white border border-rose-200 text-rose-600 rounded-xl text-xs font-semibold flex items-center gap-1 min-h-[44px]"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -201,7 +236,7 @@ export default function UserManagement() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. John Doe"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-sm font-medium outline-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-base sm:text-sm font-medium outline-none min-h-[44px]"
             />
           </div>
 
@@ -213,7 +248,7 @@ export default function UserManagement() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@grootx.com"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-sm font-medium outline-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-base sm:text-sm font-medium outline-none min-h-[44px]"
             />
           </div>
 
@@ -227,7 +262,7 @@ export default function UserManagement() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-sm font-medium outline-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-base sm:text-sm font-medium outline-none min-h-[44px]"
             />
           </div>
 
@@ -236,7 +271,7 @@ export default function UserManagement() {
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-sm font-medium outline-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-base sm:text-sm font-medium outline-none min-h-[44px]"
             >
               <option value="student">Student</option>
               <option value="tutor">Tutor</option>
@@ -250,7 +285,7 @@ export default function UserManagement() {
               <select
                 value={batchId}
                 onChange={(e) => setBatchId(e.target.value)}
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-sm font-medium outline-none"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-300 focus:border-orange-500 rounded-xl text-base sm:text-sm font-medium outline-none min-h-[44px]"
               >
                 <option value="">-- Select Batch --</option>
                 {batches.map((b) => (
@@ -264,13 +299,13 @@ export default function UserManagement() {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+              className="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl min-h-[44px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-xl shadow-sm"
+              className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-xl shadow-sm min-h-[44px]"
             >
               {editingUser ? 'Save User' : 'Create User'}
             </button>

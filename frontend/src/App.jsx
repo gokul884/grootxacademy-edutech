@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -30,6 +30,7 @@ import CourseFeedback from './pages/student/CourseFeedback';
 
 function Layout() {
   const { user, loading } = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   if (loading) {
     return (
@@ -44,11 +45,11 @@ function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Header />
-      <div className="flex flex-1">
-        <Sidebar />
-        <main className="flex-1 p-6 overflow-y-auto max-w-7xl">
+    <div className="min-h-screen bg-slate-50 flex flex-col overflow-x-hidden">
+      <Header isMobileMenuOpen={isMobileMenuOpen} setIsMobileMenuOpen={setIsMobileMenuOpen} />
+      <div className="flex flex-1 relative">
+        <Sidebar isMobileMenuOpen={isMobileMenuOpen} setIsMobileMenuOpen={setIsMobileMenuOpen} />
+        <main className="flex-1 p-3 sm:p-6 pb-20 md:pb-6 overflow-y-auto max-w-7xl w-full mx-auto min-w-0">
           <Outlet />
         </main>
       </div>

@@ -5,9 +5,9 @@ export default function StarRating({ value = 0, onChange, readOnly = false, size
   const [hoverValue, setHoverValue] = useState(0);
 
   const starSizes = {
-    sm: 'w-4 h-4',
-    md: 'w-6 h-6',
-    lg: 'w-8 h-8'
+    sm: 'w-5 h-5',
+    md: 'w-8 h-8 sm:w-7 sm:h-7',
+    lg: 'w-10 h-10 sm:w-9 sm:h-9'
   };
 
   const handleMouseEnter = (rating) => {
@@ -25,7 +25,7 @@ export default function StarRating({ value = 0, onChange, readOnly = false, size
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center justify-center gap-1 sm:gap-1.5 py-1">
       {[1, 2, 3, 4, 5].map((star) => {
         const active = (hoverValue || value) >= star;
         return (
@@ -36,7 +36,12 @@ export default function StarRating({ value = 0, onChange, readOnly = false, size
             onClick={() => handleClick(star)}
             onMouseEnter={() => handleMouseEnter(star)}
             onMouseLeave={handleMouseLeave}
-            className={`transition-transform ${!readOnly ? 'hover:scale-110 cursor-pointer focus:outline-none' : 'cursor-default'}`}
+            aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+            className={`p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl transition-transform ${
+              !readOnly
+                ? 'hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400'
+                : 'cursor-default'
+            }`}
           >
             <Star
               className={`${starSizes[size] || starSizes.md} ${
