@@ -138,11 +138,14 @@ router.post('/tasks/:taskId/submit', upload.single('file'), async (req, res) => 
     const studentId = req.user.id;
     const taskId = req.params.taskId;
 
-    if (!req.file) {
-      return res.status(400).json({ error: 'Submission file is required' });
+    let file_url = req.body ? req.body.file_url : '';
+    if (req.file) {
+      file_url = '/uploads/' + req.file.filename;
     }
 
-    const file_url = '/uploads/' + req.file.filename;
+    if (!file_url) {
+      return res.status(400).json({ error: 'Submission file is required' });
+    }
 
     await run(
       "INSERT INTO submissions (task_id, student_id, file_url, submitted_at, status) " +
