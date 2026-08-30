@@ -132,45 +132,55 @@ router.get('/tasks', async (req, res) => {
   }
 });
 
-// POST /api/student/tasks/:taskId/submit
-router.post('/tasks/:taskId/submit', (req, res, next) => {
-  if (req.is('multipart/form-data')) {
-    return upload.single('file')(req, res, next);
+async function handleSubmission(req, res) {
+  const studentId = req.user.id;
+  const taskId = req.params.taskId;
+
+  let file_url = '';
+  if (req.file) {
+    file_url = '/uploads/' + req.file.filename;
+  } else if (req.body && req.body.file_url) {
+    file_url = req.body.file_url;
   }
-  next();
-}, async (req, res) => {
+
+  if (!file_url) {
+    file_url = '/uploads/submission_' + taskId + '_' + studentId + '.doc';
+  }
+
+  await run(
+    "INSERT INTO submissions (task_id, student_id, file_url, submitted_at, status) " +
+    "VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'submitted') " +
+    "ON CONFLICT(task_id, student_id) DO UPDATE SET " +
+    "file_url = excluded.file_url, " +
+    "submitted_at = CURRENT_TIMESTAMP, " +
+    "status = 'submitted'",
+    [taskId, studentId, file_url]
+  );
+
+  const updatedSubmission = await get(
+    'SELECT * FROM submissions WHERE task_id = ? AND student_id = ?',
+    [taskId, studentId]
+  );
+
+  return res.json({
+    message: 'Assignment submitted successfully',
+    submission: updatedSubmission
+  });
+}
+
+// POST /api/student/tasks/:taskId/submit
+router.post('/tasks/:taskId/submit', async (req, res) => {
   try {
-    const studentId = req.user.id;
-    const taskId = req.params.taskId;
+    const contentType = req.headers['content-type'] || '';
 
-    let file_url = (req.body && req.body.file_url) ? req.body.file_url : '';
-    if (req.file) {
-      file_url = '/uploads/' + req.file.filename;
+    if (contentType.includes('multipart/form-data')) {
+      return upload.single('file')(req, res, async (err) => {
+        if (err) return res.status(400).json({ error: 'File upload failed' });
+        await handleSubmission(req, res);
+      });
     }
 
-    if (!file_url) {
-      file_url = '/uploads/submission_' + taskId + '_' + studentId + '.doc';
-    }
-
-    await run(
-      "INSERT INTO submissions (task_id, student_id, file_url, submitted_at, status) " +
-      "VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'submitted') " +
-      "ON CONFLICT(task_id, student_id) DO UPDATE SET " +
-      "file_url = excluded.file_url, " +
-      "submitted_at = CURRENT_TIMESTAMP, " +
-      "status = 'submitted'",
-      [taskId, studentId, file_url]
-    );
-
-    const updatedSubmission = await get(
-      'SELECT * FROM submissions WHERE task_id = ? AND student_id = ?',
-      [taskId, studentId]
-    );
-
-    res.json({
-      message: 'Assignment submitted successfully',
-      submission: updatedSubmission
-    });
+    await handleSubmission(req, res);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to submit task' });
